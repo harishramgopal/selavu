@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Selavu</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#151a2e">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Selavu">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #151a2e; color: #f3f4fa; font: 18px/1.5 system-ui, sans-serif; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; }
+  iframe.ready { opacity: 1; }
+  #wait { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 0 32px; box-sizing: border-box; text-align: center; }
+  #wait img { width: 96px; height: 96px; border-radius: 22px; }
+  p { margin: 0; }
+</style>
+</head>
+<body>
+<div id="wait"><img src="icon-192.png" alt="Selavu"><p id="text">Opening…</p></div>
+<script>
+  // This page holds only the logo. The expenses stay in the family's Google Sheet.
+  const APP = 'https://script.google.com/macros/s/AKfycbwSV0RH3ds_uNk8QTZAyCyQH_XutfJmz8kcr-3mJVPBOzDuxLlHQKRhwMYkDSrYeN9CzQ/exec';
+  const valid = function (k) { return /^[0-9a-f]{32}$/.test(k || ''); };
+
+  // iPhones keep the full address, so they need no manifest. Android gets one, for the icon.
+  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!apple) {
+    const m = document.createElement('link');
+    m.rel = 'manifest';
+    m.href = 'manifest.webmanifest';
+    document.head.append(m);
+  }
+
+  // The part after # is never sent to this page's host. It is remembered on this phone only.
+  let key = location.hash.slice(1);
+  try {
+    if (valid(key)) localStorage.setItem('selavu-key', key);
+    else key = localStorage.getItem('selavu-key');
+  } catch (e) {}
+
+  if (valid(key)) {
+    const f = document.createElement('iframe');
+    f.title = 'Selavu';
+    f.onload = function () { f.className = 'ready'; };
+    f.src = APP + '?who=' + key;
+    document.body.append(f);
+  } else {
+    document.getElementById('text').textContent = 'Please open your own Selavu link once on this phone.';
+  }
+  window.addEventListener('hashchange', function () { location.reload(); });
+</script>
+</body>
+</html>
